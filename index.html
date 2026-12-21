@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GAME ARCHIVE v0.7</title>
+  <title>GAME ARCHIVE v0.8</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -338,24 +338,24 @@
           <span class="text-xs opacity-75">Updates</span>
         </button>
       </nav>
-
-      <!-- Theme Switch -->
-      <div class="mt-6 pt-5" style="border-top: 1px solid var(--border-subtle);">
-        <div class="flex items-center justify-between px-1">
-          <span class="text-sm font-medium">表示テーマ</span>
-          <button id="theme-toggle-btn" onclick="toggleTheme()" class="flex items-center gap-2 px-3 py-1.5 rounded-full btn-outline text-xs font-medium focus:outline-none">
-            <span id="theme-icon"></span>
-            <span id="theme-label">ライトモード</span>
-          </button>
+    <!-- Footer: Google Auth, Auto-save status & Backup -->
+    <div class="pt-4 flex flex-col gap-3" style="border-top: 1px solid var(--border-subtle);">
+      <!-- Google Account Section -->
+      <div class="flex flex-col gap-2 p-2.5 rounded-lg" style="background-color: var(--bg-surface); border: 1px solid var(--border-subtle);">
+        <div class="flex items-center justify-between text-[11px] opacity-75">
+          <span>クラウドアカウント</span>
+          <span id="auth-status-badge">未ログイン</span>
         </div>
+        <div id="auth-user-email" class="text-xs font-medium truncate opacity-90">ログインするとPC・スマホ間で自動同期されます</div>
+        <button id="google-auth-btn" onclick="handleGoogleAuthAction()" class="w-full px-3 py-2 rounded-lg btn-accent text-xs font-semibold flex items-center justify-center gap-2">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
+          <span id="google-auth-btn-label">Googleでログイン</span>
+        </button>
       </div>
-    </div>
 
-    <!-- Footer: Auto-save status & Backup -->
-    <div class="pt-4 flex flex-col gap-2" style="border-top: 1px solid var(--border-subtle);">
       <div class="flex items-center justify-between text-xs opacity-75 px-1">
-        <span id="cloud-status-label">クラウド同期: 接続中...</span>
-        <span id="save-status-text">待機中</span>
+        <span id="cloud-status-label">クラウド同期: ログイン待ち</span>
+        <span id="save-status-text">ローカル保存</span>
       </div>
       <div class="grid grid-cols-2 gap-2 mt-1">
         <button onclick="exportData()" class="px-2.5 py-2 rounded-lg btn-outline text-xs text-center">データ書き出し</button>
@@ -381,7 +381,7 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
       <div class="flex items-center gap-2 font-semibold">
         <span class="w-2 h-2 rounded-full accent-dot"></span>
-        <span>GAME ARCHIVE v0.7</span>
+        <span>GAME ARCHIVE v0.8</span>
       </div>
       <div class="flex items-center gap-4 opacity-80">
         <button onclick="navigateTo('updates')" class="hover:underline">アップデート履歴</button>
@@ -402,17 +402,36 @@
   <div id="toast-root" class="fixed bottom-4 right-4 z-50 pointer-events-none flex flex-col gap-2"></div>
 
   <!-- ========================================================================
-       CLOUD SYNC MODULE (Firestore Integration)
+       CLOUD SYNC MODULE (Firebase Auth + Firestore Integration)
        ======================================================================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    let db = null;
-    let auth = null;
+    const firebaseConfig = {
+      apiKey: "AIzaSyDPkQTY0YzAHEUkpE2hEkZZ7J8VHRBfHMM",
+      authDomain: "game-archive-6bc3a.firebaseapp.com",
+      projectId: "game-archive-6bc3a",
+      storageBucket: "game-archive-6bc3a.firebasestorage.app",
+      messagingSenderId: "758737668171",
+      appId: "1:758737668171:web:558e22700dac6f93cf25ce"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'game-archive-6bc3a';
+
     let currentUser = null;
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-game-archive';
+    let unsubscribeSnapshot = null;
     let isRemoteUpdating = false;
     let saveTimer = null;
 
@@ -423,67 +442,100 @@
       if (st && saveText) st.textContent = saveText;
     }
 
-    async function initCloudSync() {
-      try {
-        if (typeof __firebase_config === 'undefined') {
-          updateCloudStatus('ローカル保存のみ', 'オフライン');
-          return;
-        }
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const app = initializeApp(firebaseConfig);
-        db = getFirestore(app);
-        auth = getAuth(app);
+    function updateAuthUI(user) {
+      const statusBadge = document.getElementById('auth-status-badge');
+      const emailEl = document.getElementById('auth-user-email');
+      const btnLabel = document.getElementById('google-auth-btn-label');
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          const cred = await signInWithCustomToken(auth, __initial_auth_token);
-          currentUser = cred.user;
-        } else {
-          const cred = await signInAnonymously(auth);
-          currentUser = cred.user;
-        }
-
-        if (!currentUser) {
-          updateCloudStatus('クラウド接続エラー', '未同期');
-          return;
-        }
-
-        updateCloudStatus('クラウド同期: 有効', '同期完了');
-
-        const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'archive', 'main');
-
-        onSnapshot(
-          docRef,
-          (snap) => {
-            if (snap.exists()) {
-              const remoteData = snap.data();
-              if (remoteData && remoteData.payload) {
-                const parsed = typeof remoteData.payload === 'string'
-                  ? JSON.parse(remoteData.payload)
-                  : remoteData.payload;
-
-                if (parsed && Array.isArray(parsed.games)) {
-                  isRemoteUpdating = true;
-                  if (typeof window.applyCloudData === 'function') {
-                    window.applyCloudData(parsed);
-                  }
-                  isRemoteUpdating = false;
-                  updateCloudStatus('クラウド同期: 有効', '同期済み');
-                }
-              }
-            } else {
-              window.pushToCloud();
-            }
-          },
-          (error) => {
-            console.error('Cloud sync error:', error);
-            updateCloudStatus('クラウド同期: エラー', '再接続待ち');
-          }
-        );
-      } catch (e) {
-        console.error('initCloudSync failed:', e);
-        updateCloudStatus('クラウド同期: 無効', 'ローカルのみ');
+      if (user) {
+        if (statusBadge) statusBadge.textContent = 'ログイン中';
+        if (emailEl) emailEl.textContent = user.email || user.displayName || 'Googleアカウント';
+        if (btnLabel) btnLabel.textContent = 'ログアウト';
+      } else {
+        if (statusBadge) statusBadge.textContent = '未ログイン';
+        if (emailEl) emailEl.textContent = 'ログインするとPC・スマホ間で自動同期されます';
+        if (btnLabel) btnLabel.textContent = 'Googleでログイン';
       }
     }
+
+    window.handleGoogleAuthAction = async function() {
+      if (currentUser) {
+        try {
+          if (unsubscribeSnapshot) {
+            unsubscribeSnapshot();
+            unsubscribeSnapshot = null;
+          }
+          await signOut(auth);
+          if (typeof window.showToast === 'function') {
+            window.showToast('ログアウトしました');
+          }
+        } catch (err) {
+          console.error('Logout error:', err);
+          if (typeof window.showToast === 'function') {
+            window.showToast('ログアウトに失敗しました');
+          }
+        }
+      } else {
+        try {
+          await signInWithPopup(auth, provider);
+          if (typeof window.showToast === 'function') {
+            window.showToast('Googleアカウントでログインしました');
+          }
+        } catch (err) {
+          console.error('Google Login error:', err);
+          if (typeof window.showToast === 'function') {
+            window.showToast('ログインがキャンセルされたか失敗しました');
+          }
+        }
+      }
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      updateAuthUI(user);
+
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+
+      if (!user) {
+        updateCloudStatus('クラウド同期: ログイン待ち', 'ローカル保存');
+        return;
+      }
+
+      updateCloudStatus('クラウド同期: 有効', '同期中...');
+      const docRef = doc(db, 'artifacts', appId, 'users', user.uid, 'archive', 'main');
+
+      unsubscribeSnapshot = onSnapshot(
+        docRef,
+        (snap) => {
+          if (snap.exists()) {
+            const remoteData = snap.data();
+            if (remoteData && remoteData.payload) {
+              const parsed = typeof remoteData.payload === 'string'
+                ? JSON.parse(remoteData.payload)
+                : remoteData.payload;
+
+              if (parsed && Array.isArray(parsed.games)) {
+                isRemoteUpdating = true;
+                if (typeof window.applyCloudData === 'function') {
+                  window.applyCloudData(parsed);
+                }
+                isRemoteUpdating = false;
+                updateCloudStatus('クラウド同期: 有効', '同期済み');
+              }
+            }
+          } else {
+            window.pushToCloud();
+          }
+        },
+        (error) => {
+          console.error('Cloud sync error:', error);
+          updateCloudStatus('クラウド同期: エラー', '再接続待ち');
+        }
+      );
+    });
 
     window.pushToCloud = function() {
       if (!db || !currentUser || isRemoteUpdating) return;
@@ -503,10 +555,6 @@
         }
       }, 400);
     };
-
-    window.addEventListener('DOMContentLoaded', () => {
-      initCloudSync();
-    });
   </script>
 
   <script>
