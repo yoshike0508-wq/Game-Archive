@@ -1,0 +1,2328 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GAME ARCHIVE v0.7</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & STRICT COLOR SYSTEM (v0.4 - Bright Vivid Accents)
+       - Base text is strictly #111111 (Light) or #ffffff (Dark).
+       - Solid accent surfaces use bright, vivid colors with #ffffff text.
+       ========================================================================== */
+    :root {
+      --bg-main: #ffffff;
+      --bg-surface: #fafafa;
+      --bg-elevated: #f3f4f6;
+      --text-main: #111111;
+      --border-subtle: #d1d5db;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-tint: rgba(37, 99, 235, 0.14);
+    }
+
+    html.dark {
+      --bg-main: #0c0c0f;
+      --bg-surface: #15151a;
+      --bg-elevated: #1f1f27;
+      --text-main: #ffffff;
+      --border-subtle: #32323d;
+    }
+
+    /* Page-specific Bright Vivid Accent Overrides */
+    body[data-page="home"] {
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-tint: rgba(37, 99, 235, 0.16);
+    }
+
+    body[data-page="games"],
+    body[data-page="game-detail"] {
+      --accent: #00acc1;
+      --accent-hover: #0097a7;
+      --accent-tint: rgba(0, 172, 193, 0.16);
+    }
+
+    body[data-page="groups"],
+    body[data-page="group-detail"] {
+      --accent: #00bfa5;
+      --accent-hover: #00a892;
+      --accent-tint: rgba(0, 191, 165, 0.16);
+    }
+
+    body[data-page="links"] {
+      --accent: #22c55e;
+      --accent-hover: #16a34a;
+      --accent-tint: rgba(34, 197, 94, 0.16);
+    }
+
+    body[data-page="updates"] {
+      --accent: #15803d;
+      --accent-hover: #166534;
+      --accent-tint: rgba(21, 128, 61, 0.16);
+    }
+
+    /* Base Typography & Reset */
+    * {
+      box-sizing: border-box;
+      color: var(--text-main);
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      margin: 0;
+      padding: 0;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+      overflow-x: hidden;
+    }
+
+    /* Utility Classes enforcing the strict design system */
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      transition: border-color 0.2s ease, transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .surface-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .accent-border {
+      border: 1px solid var(--accent) !important;
+    }
+
+    .accent-border-bottom {
+      border-bottom: 1px solid var(--accent) !important;
+    }
+
+    .accent-border-top {
+      border-top: 1px solid var(--accent) !important;
+    }
+
+    .accent-tint-bg {
+      background-color: var(--accent-tint);
+    }
+
+    .accent-dot {
+      background-color: var(--accent);
+    }
+
+    .accent-bar {
+      background-color: var(--accent);
+    }
+
+    /* Solid Accent Surfaces with Pure White Text (Always #ffffff in Light & Dark) */
+    .accent-solid-surface,
+    .accent-solid-surface * {
+      background-color: var(--accent);
+      color: #ffffff !important;
+    }
+    .accent-solid-surface * {
+      background-color: transparent;
+    }
+    .accent-solid-surface svg {
+      stroke: #ffffff !important;
+    }
+    .accent-solid-dot {
+      background-color: #ffffff !important;
+    }
+
+    /* Active Navigation Item in Menu (Outline + Tint + Theme-adaptive text color) */
+    .nav-item-active {
+      border: 1.5px solid var(--accent) !important;
+      background-color: var(--accent-tint) !important;
+      font-weight: 700;
+    }
+
+    .btn-outline {
+      background-color: var(--bg-main);
+      border: 1px solid var(--border-subtle);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent);
+      background-color: var(--accent-tint);
+    }
+
+    /* Solid Accent Button with Guaranteed White Text */
+    .btn-accent,
+    .btn-accent * {
+      background-color: var(--accent);
+      border: 1px solid var(--accent);
+      color: #ffffff !important;
+      font-weight: 600;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+    .btn-accent * {
+      background-color: transparent;
+      border: none;
+    }
+    .btn-accent svg {
+      stroke: #ffffff !important;
+    }
+    .btn-accent:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    /* Solid Accent Tag/Badge with Guaranteed White Text */
+    .tag-accent,
+    .tag-accent * {
+      background-color: var(--accent);
+      border: 1px solid var(--accent);
+      color: #ffffff !important;
+      font-weight: 600;
+    }
+    .tag-accent * {
+      background-color: transparent;
+      border: none;
+    }
+
+    .input-field {
+      background-color: var(--bg-main);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-field:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-main);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-subtle);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent);
+    }
+
+    /* Drawer Animation */
+    .drawer-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drawer-panel {
+      transform: translateX(100%);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .drawer-panel.open {
+      transform: translateX(0);
+    }
+  </style>
+</head>
+<body data-page="home" class="min-h-screen flex flex-col">
+
+  <!-- ========================================================================
+       COMMON HEADER
+       Left: Logo mark -> Home
+       Right: Hamburger Menu Button (3 lines)
+       ======================================================================== -->
+  <header class="sticky top-0 z-30 w-full backdrop-blur-md accent-border-bottom" style="background-color: color-mix(in srgb, var(--bg-main) 90%, transparent);">
+    <!-- Top vivid accent line -->
+    <div class="w-full h-[3px] accent-bar transition-colors"></div>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+      <!-- Left: Logo Mark -->
+      <!-- Left: Logo Mark (No version badge in header) -->
+      <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left group focus:outline-none" aria-label="ホームへ戻る">
+        <span class="w-7 h-7 rounded-md flex items-center justify-center accent-border accent-solid-surface transition-colors">
+          <!-- Geometric Controller / Archive Mark -->
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="6" width="20" height="12" rx="3"></rect>
+            <line x1="6" y1="12" x2="10" y2="12"></line>
+            <line x1="8" y1="10" x2="8" y2="14"></line>
+            <circle cx="15" cy="11" r="1"></circle>
+            <circle cx="18" cy="13" r="1"></circle>
+          </svg>
+        </span>
+        <span class="font-bold tracking-tight text-sm sm:text-base">
+          GAME ARCHIVE
+        </span>
+      </button>
+
+      <!-- Right: Page Indicator + Three-Line Hamburger Menu Button -->
+      <div class="flex items-center gap-3">
+        <span id="header-page-badge" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full accent-border accent-solid-surface">
+          <span class="w-2 h-2 rounded-full accent-solid-dot"></span>
+          <span id="header-page-label">ホーム</span>
+        </span>
+
+        <button id="menu-open-btn" onclick="toggleMenu(true)" class="w-10 h-10 rounded-lg btn-outline accent-border flex flex-col items-center justify-center gap-1.5 focus:outline-none" aria-label="メニューを開く">
+          <span class="w-5 h-[1.5px] block" style="background-color: var(--text-main);"></span>
+          <span class="w-5 h-[1.5px] block" style="background-color: var(--text-main);"></span>
+          <span class="w-5 h-[1.5px] block" style="background-color: var(--text-main);"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       SLIDE-OVER MENU DRAWER
+       ======================================================================== -->
+  <div id="menu-backdrop" onclick="toggleMenu(false)" class="drawer-backdrop fixed inset-0 z-40 bg-black/40"></div>
+  <aside id="menu-drawer" class="drawer-panel fixed top-0 right-0 z-50 h-full w-72 sm:w-80 flex flex-col justify-between p-5" style="background-color: var(--bg-main); border-left: 1px solid var(--accent);">
+    <div>
+      <!-- Drawer Header -->
+      <div class="flex items-center justify-between pb-4 mb-5" style="border-bottom: 1px solid var(--border-subtle);">
+        <span class="text-xs font-bold tracking-widest uppercase">MENU</span>
+        <button onclick="toggleMenu(false)" class="w-9 h-9 rounded-lg btn-outline flex items-center justify-center focus:outline-none" aria-label="メニューを閉じる">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex flex-col gap-2">
+        <button onclick="navigateTo('home'); toggleMenu(false);" data-nav="home" class="nav-item w-full text-left px-3.5 py-3 rounded-lg btn-outline flex items-center justify-between text-sm font-medium">
+          <span class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full" style="background-color: #2563eb;"></span>
+            ホーム
+          </span>
+          <span class="text-xs opacity-75">Home</span>
+        </button>
+
+        <button onclick="navigateTo('games'); toggleMenu(false);" data-nav="games" class="nav-item w-full text-left px-3.5 py-3 rounded-lg btn-outline flex items-center justify-between text-sm font-medium">
+          <span class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full" style="background-color: #00acc1;"></span>
+            ゲーム一覧
+          </span>
+          <span class="text-xs opacity-75">Games</span>
+        </button>
+
+        <button onclick="navigateTo('groups'); toggleMenu(false);" data-nav="groups" class="nav-item w-full text-left px-3.5 py-3 rounded-lg btn-outline flex items-center justify-between text-sm font-medium">
+          <span class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full" style="background-color: #00bfa5;"></span>
+            グループ一覧
+          </span>
+          <span class="text-xs opacity-75">Groups</span>
+        </button>
+
+        <button onclick="navigateTo('links'); toggleMenu(false);" data-nav="links" class="nav-item w-full text-left px-3.5 py-3 rounded-lg btn-outline flex items-center justify-between text-sm font-medium">
+          <span class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full" style="background-color: #22c55e;"></span>
+            リンク集
+          </span>
+          <span class="text-xs opacity-75">Links</span>
+        </button>
+
+        <button onclick="navigateTo('updates'); toggleMenu(false);" data-nav="updates" class="nav-item w-full text-left px-3.5 py-3 rounded-lg btn-outline flex items-center justify-between text-sm font-medium">
+          <span class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full" style="background-color: #15803d;"></span>
+            アップデート履歴
+          </span>
+          <span class="text-xs opacity-75">Updates</span>
+        </button>
+      </nav>
+
+      <!-- Theme Switch -->
+      <div class="mt-6 pt-5" style="border-top: 1px solid var(--border-subtle);">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-sm font-medium">表示テーマ</span>
+          <button id="theme-toggle-btn" onclick="toggleTheme()" class="flex items-center gap-2 px-3 py-1.5 rounded-full btn-outline text-xs font-medium focus:outline-none">
+            <span id="theme-icon"></span>
+            <span id="theme-label">ライトモード</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer: Auto-save status & Backup -->
+    <div class="pt-4 flex flex-col gap-2" style="border-top: 1px solid var(--border-subtle);">
+      <div class="flex items-center justify-between text-xs opacity-75 px-1">
+        <span id="cloud-status-label">クラウド同期: 接続中...</span>
+        <span id="save-status-text">待機中</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2 mt-1">
+        <button onclick="exportData()" class="px-2.5 py-2 rounded-lg btn-outline text-xs text-center">データ書き出し</button>
+        <label class="px-2.5 py-2 rounded-lg btn-outline text-xs text-center cursor-pointer">
+          データ読込
+          <input type="file" accept=".json" onchange="importData(event)" class="hidden">
+        </label>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ========================================================================
+       MAIN CONTENT CONTAINER
+       ======================================================================== -->
+  <main id="app-main" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+    <!-- Rendered dynamically by JavaScript -->
+  </main>
+
+  <!-- ========================================================================
+       COMMON FOOTER (Version & Last Updated Date)
+       ======================================================================== -->
+  <footer class="w-full mt-12 accent-border-top" style="background-color: var(--bg-surface);">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 font-semibold">
+        <span class="w-2 h-2 rounded-full accent-dot"></span>
+        <span>GAME ARCHIVE v0.7</span>
+      </div>
+      <div class="flex items-center gap-4 opacity-80">
+        <button onclick="navigateTo('updates')" class="hover:underline">アップデート履歴</button>
+        <span>最終更新年月日: 2026年12月21日</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       CUSTOM MODAL / TOAST CONTAINER (NO alert() or confirm())
+       ======================================================================== -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50">
+    <div id="modal-box" class="w-full max-w-md rounded-xl p-5 sm:p-6 shadow-lg" style="background-color: var(--bg-main); border: 1px solid var(--accent);">
+      <!-- Dynamic Modal Content -->
+    </div>
+  </div>
+
+  <div id="toast-root" class="fixed bottom-4 right-4 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- ========================================================================
+       CLOUD SYNC MODULE (Firestore Integration)
+       ======================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-game-archive';
+    let isRemoteUpdating = false;
+    let saveTimer = null;
+
+    function updateCloudStatus(labelText, saveText = null) {
+      const lbl = document.getElementById('cloud-status-label');
+      const st = document.getElementById('save-status-text');
+      if (lbl) lbl.textContent = labelText;
+      if (st && saveText) st.textContent = saveText;
+    }
+
+    async function initCloudSync() {
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          updateCloudStatus('ローカル保存のみ', 'オフライン');
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        if (!currentUser) {
+          updateCloudStatus('クラウド接続エラー', '未同期');
+          return;
+        }
+
+        updateCloudStatus('クラウド同期: 有効', '同期完了');
+
+        const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'archive', 'main');
+
+        onSnapshot(
+          docRef,
+          (snap) => {
+            if (snap.exists()) {
+              const remoteData = snap.data();
+              if (remoteData && remoteData.payload) {
+                const parsed = typeof remoteData.payload === 'string'
+                  ? JSON.parse(remoteData.payload)
+                  : remoteData.payload;
+
+                if (parsed && Array.isArray(parsed.games)) {
+                  isRemoteUpdating = true;
+                  if (typeof window.applyCloudData === 'function') {
+                    window.applyCloudData(parsed);
+                  }
+                  isRemoteUpdating = false;
+                  updateCloudStatus('クラウド同期: 有効', '同期済み');
+                }
+              }
+            } else {
+              window.pushToCloud();
+            }
+          },
+          (error) => {
+            console.error('Cloud sync error:', error);
+            updateCloudStatus('クラウド同期: エラー', '再接続待ち');
+          }
+        );
+      } catch (e) {
+        console.error('initCloudSync failed:', e);
+        updateCloudStatus('クラウド同期: 無効', 'ローカルのみ');
+      }
+    }
+
+    window.pushToCloud = function() {
+      if (!db || !currentUser || isRemoteUpdating) return;
+      updateCloudStatus('クラウド同期: 有効', '保存中...');
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        try {
+          const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'archive', 'main');
+          await setDoc(docRef, {
+            payload: JSON.stringify(window.getAppDataForCloud()),
+            updatedAt: new Date().toISOString()
+          });
+          updateCloudStatus('クラウド同期: 有効', 'クラウド保存済');
+        } catch (err) {
+          console.error('Cloud save failed:', err);
+          updateCloudStatus('クラウド同期: エラー', '保存失敗');
+        }
+      }, 400);
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initCloudSync();
+    });
+  </script>
+
+  <script>
+    /* ==========================================================================
+       STATE MANAGEMENT & STORAGE
+       ========================================================================== */
+    const STORAGE_KEY = 'game_archive_v01_data';
+    const THEME_KEY = 'game_archive_v01_theme';
+
+    let state = {
+      page: 'home',          // 'home' | 'games' | 'game-detail' | 'groups' | 'group-detail' | 'links' | 'updates'
+      selectedGameId: null,
+      selectedGroupId: null,
+      editingLinkId: null,   // Active link ID currently in edit mode
+      editingUpdateId: null, // Active update history ID currently in edit mode
+      isEditingGame: false,  // View vs Edit toggle for Game Detail
+      isEditingGroup: false, // View vs Edit toggle for Group Detail
+      gameSearch: '',
+      gameStatusFilter: 'ALL',
+      groupSearch: '',
+      linkSearch: '',
+      data: {
+        games: [],
+        groups: [],
+        links: [],
+        updates: []
+      }
+    };
+
+    // Helper: Generate clean SVG Data URI covers for sample items so there are zero broken images
+    function makeCoverDataUri(title, subtitle, accentHex) {
+      const safeTitle = String(title || '').slice(0, 14);
+      const safeSub = String(subtitle || '').slice(0, 20);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+        <rect width="400" height="400" fill="#18181b"/>
+        <rect x="16" y="16" width="368" height="368" rx="12" fill="none" stroke="${accentHex}" stroke-width="2"/>
+        <circle cx="200" cy="160" r="44" fill="none" stroke="${accentHex}" stroke-width="2"/>
+        <polygon points="190,144 220,160 190,176" fill="${accentHex}"/>
+        <text x="200" y="255" font-family="sans-serif" font-size="22" font-weight="bold" fill="#ffffff" text-anchor="middle">${safeTitle}</text>
+        <text x="200" y="285" font-family="sans-serif" font-size="13" fill="#a1a1aa" text-anchor="middle">${safeSub}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    // Default initial dataset on first launch
+    function getInitialData() {
+      return {
+        groups: [
+          {
+            id: 'grp-1',
+            title: 'Nintendo Switch コレクション',
+            image: makeCoverDataUri('Switch', 'Nintendo Switch シリーズ', '#0d9488')
+          },
+          {
+            id: 'grp-2',
+            title: 'RPG・ストーリー重視',
+            image: makeCoverDataUri('RPG ARCHIVE', '名作RPGコレクション', '#0d9488')
+          }
+        ],
+        games: [
+          {
+            id: 'gm-1',
+            title: 'ゼルダの伝説 ティアーズ オブ ザ キングダム',
+            category: 'ゲームソフト',
+            status: 'クリア済',
+            price: 7920,
+            groupId: 'grp-1',
+            tags: ['Switch', 'アクション', 'オープンワールド'],
+            image: makeCoverDataUri('ZELDA TotK', 'Nintendo Switch', '#0891b2'),
+            links: [
+              { label: 'My Nintendo Store', url: 'https://store-jp.nintendo.com/' }
+            ],
+            memo: '空島と地底の探索が最高だった。次はやりこみ要素を回収予定。'
+          },
+          {
+            id: 'gm-2',
+            title: 'Nintendo Switch Proコントローラー',
+            category: 'アクセサリ',
+            status: 'プレイ中',
+            price: 7678,
+            groupId: 'grp-1',
+            tags: ['Switch', '周辺機器', 'コントローラー'],
+            image: makeCoverDataUri('PRO CONTROLLER', 'Nintendo Hardware', '#0891b2'),
+            links: [
+              { label: '任天堂公式アクセサリ', url: 'https://www.nintendo.com/jp/hardware/switch/accessories/' }
+            ],
+            memo: '長時間プレイでも疲れにくいメインコントローラー。'
+          },
+          {
+            id: 'gm-3',
+            title: 'メタファー：リファンタジオ',
+            category: 'ゲームソフト',
+            status: '積みゲー',
+            price: 9878,
+            groupId: 'grp-2',
+            tags: ['RPG', 'PS5', 'アトラス'],
+            image: makeCoverDataUri('METAPHOR', 'Fantasy RPG', '#0891b2'),
+            links: [
+              { label: 'PlayStation Store', url: 'https://store.playstation.com/' }
+            ],
+            memo: '大型連休にじっくり遊ぶために確保済み。'
+          },
+          {
+            id: 'gm-4',
+            title: 'Steam Deck OLED 512GB',
+            category: 'ハード',
+            status: 'ほしいもの',
+            price: 84800,
+            groupId: '',
+            tags: ['PC', '携帯機', 'Steam'],
+            image: makeCoverDataUri('STEAM DECK', 'Portable PC Gaming', '#0891b2'),
+            links: [
+              { label: 'Steam 公式', url: 'https://store.steampowered.com/' }
+            ],
+            memo: '寝転がりながら積みゲーを消化するために購入検討中。'
+          }
+        ],
+        links: [
+          {
+            id: 'lnk-1',
+            title: 'My Nintendo Store（マイニンテンドーストア）',
+            category: '公式ストア',
+            url: 'https://store-jp.nintendo.com/'
+          },
+          {
+            id: 'lnk-2',
+            title: 'PlayStation Store',
+            category: '公式ストア',
+            url: 'https://store.playstation.com/'
+          },
+          {
+            id: 'lnk-3',
+            title: 'Steam ストア',
+            category: 'PCストア',
+            url: 'https://store.steampowered.com/'
+          },
+          {
+            id: 'lnk-4',
+            title: 'Xbox 公式ストア',
+            category: '公式ストア',
+            url: 'https://www.xbox.com/ja-JP/games'
+          }
+        ],
+        updates: [
+          {
+            id: 'upd-6',
+            version: 'v0.6',
+            date: '2026-12-21',
+            content: '・クラウド上でのデータ保存・自動同期機能を追加しました。\n・編集可能な「アップデート履歴」ページを追加しました。'
+          },
+          {
+            id: 'upd-5',
+            version: 'v0.5',
+            date: '2026-12-13',
+            content: '・検索欄の連続入力・削除の不具合を修正しました。\n・各一覧ページの説明文と件数表記を統一しました。\n・スマホ表示時のキャッチコピー説明文の文字サイズを調整しました。'
+          }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const savedTheme = localStorage.getItem(THEME_KEY);
+        if (savedTheme === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+        updateThemeUI();
+
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.data = {
+            games: Array.isArray(parsed.games) ? parsed.games : [],
+            groups: Array.isArray(parsed.groups) ? parsed.groups : [],
+            links: Array.isArray(parsed.links) ? parsed.links : [],
+            updates: Array.isArray(parsed.updates) ? parsed.updates : getInitialData().updates
+          };
+        } else {
+          state.data = getInitialData();
+          saveData(false);
+        }
+      } catch (e) {
+        console.error('Failed to load state:', e);
+        state.data = getInitialData();
+      }
+    }
+
+    function saveData(showIndicator = true) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+        if (typeof window.pushToCloud === 'function') {
+          window.pushToCloud();
+        }
+        if (showIndicator) {
+          const el = document.getElementById('save-status-text');
+          if (el) {
+            el.textContent = '自動保存完了';
+            setTimeout(() => {
+              if (el.textContent === '自動保存完了') el.textContent = '保存済み';
+            }, 1200);
+          }
+        }
+      } catch (e) {
+        console.error('Failed to save data:', e);
+        showToast('保存容量の上限に達しました。画像サイズを小さくしてください。');
+      }
+    }
+
+    window.getAppDataForCloud = function() {
+      return state.data;
+    };
+
+    window.applyCloudData = function(parsed) {
+      state.data = {
+        games: Array.isArray(parsed.games) ? parsed.games : [],
+        groups: Array.isArray(parsed.groups) ? parsed.groups : [],
+        links: Array.isArray(parsed.links) ? parsed.links : [],
+        updates: Array.isArray(parsed.updates) ? parsed.updates : getInitialData().updates
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+      } catch (e) {
+        console.error(e);
+      }
+      render();
+    };
+
+    /* ==========================================================================
+       THEME & NAVIGATION
+       ========================================================================== */
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      updateThemeUI();
+    }
+
+    function updateThemeUI() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const label = document.getElementById('theme-label');
+      const icon = document.getElementById('theme-icon');
+      if (!label || !icon) return;
+
+      if (isDark) {
+        label.textContent = 'ダークモード';
+        icon.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
+      } else {
+        label.textContent = 'ライトモード';
+        icon.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`;
+      }
+    }
+
+    function toggleMenu(open) {
+      const backdrop = document.getElementById('menu-backdrop');
+      const drawer = document.getElementById('menu-drawer');
+      if (open) {
+        backdrop.classList.add('open');
+        drawer.classList.add('open');
+      } else {
+        backdrop.classList.remove('open');
+        drawer.classList.remove('open');
+      }
+    }
+
+    function navigateTo(page, paramId = null, startInEditMode = false) {
+      state.page = page;
+      if (page === 'game-detail') {
+        state.selectedGameId = paramId;
+        state.isEditingGame = startInEditMode;
+      }
+      if (page === 'group-detail') {
+        state.selectedGroupId = paramId;
+        state.isEditingGroup = startInEditMode;
+      }
+
+      document.body.setAttribute('data-page', page);
+
+      const pageLabels = {
+        'home': 'ホーム',
+        'games': 'ゲーム一覧',
+        'game-detail': 'ゲーム詳細',
+        'groups': 'グループ一覧',
+        'group-detail': 'グループ詳細',
+        'links': 'リンク集',
+        'updates': 'アップデート履歴'
+      };
+      const badgeLabel = document.getElementById('header-page-label');
+      if (badgeLabel) badgeLabel.textContent = pageLabels[page] || '';
+
+      // Highlight active menu item (Outline style with theme-adaptive text)
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const navTarget = btn.getAttribute('data-nav');
+        const isActive =
+          navTarget === page ||
+          (navTarget === 'games' && page === 'game-detail') ||
+          (navTarget === 'groups' && page === 'group-detail');
+        if (isActive) {
+          btn.classList.add('nav-item-active');
+        } else {
+          btn.classList.remove('nav-item-active');
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      render();
+    }
+
+    /* ==========================================================================
+       HTML ESCAPING & FALLBACKS
+       ========================================================================== */
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getFallbackImage(title = 'NO IMAGE') {
+      return makeCoverDataUri(title, 'IMAGE', '#71717a');
+    }
+
+    /* ==========================================================================
+       RENDER ROUTER
+       ========================================================================== */
+    function render() {
+      const main = document.getElementById('app-main');
+      if (!main) return;
+
+      switch (state.page) {
+        case 'home':
+          main.innerHTML = renderHome();
+          break;
+        case 'games':
+          main.innerHTML = renderGamesList();
+          break;
+        case 'game-detail':
+          main.innerHTML = renderGameDetail();
+          break;
+        case 'groups':
+          main.innerHTML = renderGroupsList();
+          break;
+        case 'group-detail':
+          main.innerHTML = renderGroupDetail();
+          break;
+        case 'links':
+          main.innerHTML = renderLinksPage();
+          break;
+        case 'updates':
+          main.innerHTML = renderUpdatesPage();
+          break;
+        default:
+          main.innerHTML = renderHome();
+      }
+    }
+
+    /* ==========================================================================
+       1. HOME VIEW (Accent: Blue)
+       - Large Hero Catchphrase Area
+       - Summary Stats (Total Games, Hardware/Accessories, Wishlisted, Total Cost)
+       - Navigation Action Buttons to each page
+       ========================================================================== */
+    function renderHome() {
+      const totalItems = state.data.games.length;
+      const softwareCount = state.data.games.filter(g => g.category === 'ゲームソフト').length;
+      const hardwareCount = state.data.games.filter(g => g.category !== 'ゲームソフト').length;
+      const wishlistCount = state.data.games.filter(g => g.status === 'ほしいもの').length;
+      const totalGroups = state.data.groups.length;
+      const totalCost = state.data.games
+        .filter(g => g.status !== 'ほしいもの')
+        .reduce((sum, g) => sum + (Number(g.price) || 0), 0);
+
+      return `
+        <div class="flex flex-col gap-10 sm:gap-14">
+          <!-- Hero Catchphrase Section (Solid Vivid Blue with Always-White Text) -->
+          <section class="rounded-2xl p-7 sm:p-14 md:p-20 flex flex-col justify-center min-h-[260px] sm:min-h-[340px] accent-border accent-solid-surface relative overflow-hidden">
+            <div class="max-w-4xl">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold mb-6" style="border: 1px solid rgba(255,255,255,0.45); background-color: rgba(255,255,255,0.14);">
+                <span class="w-2 h-2 rounded-full accent-solid-dot"></span>
+                <span>PERSONAL COLLECTION ARCHIVE</span>
+              </div>
+              <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight leading-snug sm:leading-tight sm:whitespace-nowrap mb-4">
+                遊びの記憶と、<br class="sm:hidden">次の冒険をひとつに。
+              </h1>
+              <p class="text-[11px] sm:text-base opacity-95 leading-relaxed">
+                所持しているゲームソフト、ハードウェア、これから欲しいタイトルまで。<br class="hidden sm:inline">
+                シンプルに整理し、いつでも振り返ることができる自分専用のゲーム管理アーカイブ。
+              </p>
+            </div>
+          </section>
+
+          <!-- Summary Metrics Section -->
+          <section>
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-4 rounded-full accent-bar"></span>
+                <h2 class="text-xs font-bold tracking-widest uppercase">ARCHIVE SUMMARY</h2>
+              </div>
+              <span class="text-xs opacity-65">リアルタイム集計</span>
+            </div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              <div class="surface-card accent-border rounded-xl p-4 sm:p-5">
+                <div class="text-xs opacity-75 mb-1.5">総登録アイテム数</div>
+                <div class="text-2xl sm:text-3xl font-bold tracking-tight">${totalItems}<span class="text-xs font-normal ml-1">件</span></div>
+                <div class="text-[11px] opacity-70 mt-2">ソフト ${softwareCount} / ハード他 ${hardwareCount}</div>
+              </div>
+
+              <div class="surface-card accent-border rounded-xl p-4 sm:p-5">
+                <div class="text-xs opacity-75 mb-1.5">ほしいものリスト</div>
+                <div class="text-2xl sm:text-3xl font-bold tracking-tight">${wishlistCount}<span class="text-xs font-normal ml-1">件</span></div>
+                <div class="text-[11px] opacity-70 mt-2">購入検討中のタイトル</div>
+              </div>
+
+              <div class="surface-card accent-border rounded-xl p-4 sm:p-5">
+                <div class="text-xs opacity-75 mb-1.5">グループ数</div>
+                <div class="text-2xl sm:text-3xl font-bold tracking-tight">${totalGroups}<span class="text-xs font-normal ml-1">個</span></div>
+                <div class="text-[11px] opacity-70 mt-2">シリーズ・ジャンル分類</div>
+              </div>
+
+              <div class="surface-card accent-border rounded-xl p-4 sm:p-5">
+                <div class="text-xs opacity-75 mb-1.5">所持アイテム合計金額</div>
+                <div class="text-2xl sm:text-3xl font-bold tracking-tight">¥${totalCost.toLocaleString()}</div>
+                <div class="text-[11px] opacity-70 mt-2">ほしいものを除く概算</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Navigation Action Buttons -->
+          <section>
+            <div class="flex items-center gap-2 mb-4">
+              <span class="w-1.5 h-4 rounded-full accent-bar"></span>
+              <h2 class="text-xs font-bold tracking-widest uppercase">NAVIGATION</h2>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+              <button onclick="navigateTo('games')" class="surface-card rounded-xl p-5 sm:p-6 text-left flex items-center justify-between group focus:outline-none">
+                <div>
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="w-2.5 h-2.5 rounded-full" style="background-color: #00acc1;"></span>
+                    <span class="font-bold text-base">ゲーム一覧</span>
+                  </div>
+                  <p class="text-xs opacity-75">ソフト・ハードの検索、追加、詳細管理</p>
+                </div>
+                <svg class="w-5 h-5 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+
+              <button onclick="navigateTo('groups')" class="surface-card rounded-xl p-5 sm:p-6 text-left flex items-center justify-between group focus:outline-none">
+                <div>
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="w-2.5 h-2.5 rounded-full" style="background-color: #00bfa5;"></span>
+                    <span class="font-bold text-base">グループ一覧</span>
+                  </div>
+                  <p class="text-xs opacity-75">シリーズや目的ごとのコレクション整理</p>
+                </div>
+                <svg class="w-5 h-5 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+
+              <button onclick="navigateTo('links')" class="surface-card rounded-xl p-5 sm:p-6 text-left flex items-center justify-between group focus:outline-none">
+                <div>
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="w-2.5 h-2.5 rounded-full" style="background-color: #22c55e;"></span>
+                    <span class="font-bold text-base">リンク集</span>
+                  </div>
+                  <p class="text-xs opacity-75">公式ストアやよく使うWebサイト集</p>
+                </div>
+                <svg class="w-5 h-5 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       2. GAMES LIST VIEW (Accent: Vivid Turquoise Blue)
+       - Compact cards: Image + Title ONLY
+       - Search by title or tag, filter by status, add new game
+       ========================================================================== */
+    function renderGamesList() {
+      const q = state.gameSearch.trim().toLowerCase();
+      const statusFilter = state.gameStatusFilter;
+
+      const filtered = state.data.games.filter(g => {
+        const matchesStatus = statusFilter === 'ALL' || g.status === statusFilter;
+        if (!matchesStatus) return false;
+        if (!q) return true;
+        const inTitle = (g.title || '').toLowerCase().includes(q);
+        const inTags = Array.isArray(g.tags) && g.tags.some(t => t.toLowerCase().includes(q));
+        return inTitle || inTags;
+      });
+
+      const statuses = ['ALL', 'プレイ中', '積みゲー', 'クリア済', 'ほしいもの'];
+
+      return `
+        <div class="flex flex-col gap-6">
+          <!-- Page Header & Add Button -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 accent-border-bottom">
+            <div class="flex items-center gap-3">
+              <span class="w-1.5 h-8 rounded-full accent-bar"></span>
+              <div>
+                <h1 class="text-xl sm:text-2xl font-bold tracking-tight">ゲーム一覧</h1>
+                <p id="games-subtitle" class="text-xs opacity-75 mt-0.5">登録済みのゲームソフト一覧（${filtered.length}件表示）</p>
+              </div>
+            </div>
+            <button onclick="openNewGameModal()" class="btn-accent px-4 py-2.5 rounded-lg text-sm inline-flex items-center justify-center gap-2 self-start sm:self-auto">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              新規追加
+            </button>
+          </div>
+
+          <!-- Search & Status Filter -->
+          <div class="flex flex-col md:flex-row gap-3">
+            <div class="relative flex-1">
+              <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input
+                type="text"
+                value="${escapeHtml(state.gameSearch)}"
+                oninput="handleSearchInput('games', this.value)"
+                placeholder="タイトルまたはタグで検索..."
+                class="input-field w-full pl-10 pr-4 py-2.5 rounded-lg text-sm"
+              >
+            </div>
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
+              ${statuses.map(st => {
+                const active = statusFilter === st;
+                const label = st === 'ALL' ? 'すべて' : st;
+                return `
+                  <button
+                    onclick="state.gameStatusFilter = '${st}'; render();"
+                    class="px-3 py-2 rounded-lg text-xs whitespace-nowrap ${active ? 'btn-accent' : 'btn-outline'}"
+                  >${label}</button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Compact Card Grid (Image + Title ONLY) -->
+          <div id="games-list-content">
+            ${renderGamesGridContent(filtered)}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGamesGridContent(filtered) {
+      if (filtered.length === 0) {
+        return `
+          <div class="surface-card rounded-xl p-12 text-center">
+            <p class="text-sm opacity-75 mb-4">条件に一致するアイテムが見つかりませんでした。</p>
+            <button onclick="state.gameSearch = ''; state.gameStatusFilter = 'ALL'; render();" class="btn-outline px-4 py-2 rounded-lg text-xs">検索条件をリセット</button>
+          </div>
+        `;
+      }
+      return `
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
+          ${filtered.map(game => renderCompactCard(game.id, game.title, game.image, 'game-detail')).join('')}
+        </div>
+      `;
+    }
+
+    // Shared Compact Card Component for Games List, Groups List, and Group Detail
+    // Strictly renders ONLY image and title name, keeping size compact.
+    function renderCompactCard(id, title, imageUrl, targetPage) {
+      const imgSrc = imageUrl && imageUrl.trim() ? escapeHtml(imageUrl) : getFallbackImage(title);
+      return `
+        <button
+          onclick="navigateTo('${targetPage}', '${escapeHtml(id)}')"
+          class="surface-card rounded-xl overflow-hidden text-left flex flex-col group focus:outline-none"
+        >
+          <div class="w-full aspect-square overflow-hidden" style="border-bottom: 1px solid var(--border-subtle); background-color: var(--bg-elevated);">
+            <img
+              src="${imgSrc}"
+              alt="${escapeHtml(title)}"
+              onerror="this.onerror=null; this.src='${getFallbackImage(title)}';"
+              class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+            >
+          </div>
+          <div class="p-2.5 sm:p-3">
+            <div class="text-xs sm:text-sm font-medium line-clamp-2 leading-snug">${escapeHtml(title)}</div>
+          </div>
+        </button>
+      `;
+    }
+
+    /* ==========================================================================
+       3. GAME DETAIL VIEW (Accent: Vivid Turquoise Blue)
+       - Separated View Mode (default) and Edit Mode (triggered by Edit button)
+       - Top: Large image on left, Title next to it
+       - Bottom: Detailed metadata (Category, Status, Price, Group, Tags, Links, Memo)
+       ========================================================================== */
+    function renderGameDetail() {
+      const game = state.data.games.find(g => g.id === state.selectedGameId);
+      if (!game) {
+        return `
+          <div class="surface-card rounded-xl p-10 text-center">
+            <p class="text-sm mb-4">指定されたアイテムが見つかりませんでした。</p>
+            <button onclick="navigateTo('games')" class="btn-accent px-4 py-2 rounded-lg text-sm">ゲーム一覧へ戻る</button>
+          </div>
+        `;
+      }
+
+      const imgSrc = game.image && game.image.trim() ? escapeHtml(game.image) : getFallbackImage(game.title);
+      const assignedGroup = state.data.groups.find(grp => grp.id === game.groupId);
+      const categories = ['ゲームソフト', 'ハード', 'アクセサリ'];
+      const statuses = ['ほしいもの', '積みゲー', 'プレイ中', 'クリア済'];
+
+      return `
+        <div class="flex flex-col gap-6 sm:gap-8">
+          <!-- Top Action Bar: Back Button & View/Edit Mode Toggle -->
+          <div class="flex items-center justify-between gap-3">
+            <button onclick="navigateTo('games')" class="btn-outline px-3.5 py-2 rounded-lg text-xs sm:text-sm inline-flex items-center gap-1.5">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              ゲーム一覧へ
+            </button>
+
+            <div class="flex items-center gap-2">
+              ${state.isEditingGame ? `
+                <button onclick="confirmDeleteGame('${escapeHtml(game.id)}')" class="btn-outline px-3 py-2 rounded-lg text-xs">
+                  削除
+                </button>
+                <button onclick="state.isEditingGame = false; render();" class="btn-accent px-4 py-2 rounded-lg text-xs sm:text-sm inline-flex items-center gap-1.5">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  編集完了
+                </button>
+              ` : `
+                <button onclick="state.isEditingGame = true; render();" class="btn-accent px-4 py-2 rounded-lg text-xs sm:text-sm inline-flex items-center gap-1.5">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                  編集する
+                </button>
+              `}
+            </div>
+          </div>
+
+          <!-- Top Hero Row: Large Image + Title Next To It -->
+          <section class="surface-card accent-border rounded-2xl p-5 sm:p-7 flex flex-col sm:flex-row items-start sm:items-center gap-6 sm:gap-8">
+            <div class="w-full sm:w-52 md:w-60 aspect-square rounded-xl overflow-hidden shrink-0 accent-border" style="background-color: var(--bg-elevated);">
+              <img
+                src="${imgSrc}"
+                alt="${escapeHtml(game.title)}"
+                onerror="this.onerror=null; this.src='${getFallbackImage(game.title)}';"
+                class="w-full h-full object-cover"
+              >
+            </div>
+
+            <div class="flex-1 w-full flex flex-col gap-4">
+              ${state.isEditingGame ? `
+                <!-- EDIT MODE: Title & Image Inputs -->
+                <div>
+                  <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] mb-2 tag-accent">
+                    編集中（自動保存）
+                  </div>
+                  <label class="block text-[11px] tracking-wider uppercase opacity-70 mb-1.5">タイトル / 名称</label>
+                  <input
+                    type="text"
+                    value="${escapeHtml(game.title)}"
+                    oninput="updateGameField('${escapeHtml(game.id)}', 'title', this.value)"
+                    class="input-field w-full px-3.5 py-2.5 rounded-lg text-lg sm:text-2xl font-bold"
+                    placeholder="タイトルを入力"
+                  >
+                </div>
+
+                <div class="flex flex-col gap-2 pt-2" style="border-top: 1px solid var(--border-subtle);">
+                  <label class="block text-[11px] tracking-wider uppercase opacity-70">画像設定（URL入力 または ファイル選択）</label>
+                  <div class="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="text"
+                      value="${game.image && !game.image.startsWith('data:') ? escapeHtml(game.image) : ''}"
+                      onchange="updateGameField('${escapeHtml(game.id)}', 'image', this.value)"
+                      placeholder="https://... 画像URLを貼り付け"
+                      class="input-field flex-1 px-3 py-2 rounded-lg text-xs"
+                    >
+                    <label class="btn-outline accent-border px-3.5 py-2 rounded-lg text-xs text-center cursor-pointer whitespace-nowrap font-medium">
+                      画像ファイルを選択
+                      <input type="file" accept="image/*" onchange="handleImageUpload(event, 'game', '${escapeHtml(game.id)}')" class="hidden">
+                    </label>
+                  </div>
+                </div>
+              ` : `
+                <!-- VIEW MODE: Clean Title & Quick Badges -->
+                <div class="flex flex-col gap-3">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-3 py-1 rounded-full text-xs tag-accent">
+                      ${escapeHtml(game.status || '未設定')}
+                    </span>
+                    <span class="px-3 py-1 rounded-full text-xs accent-border" style="background-color: var(--bg-main);">
+                      ${escapeHtml(game.category || 'ゲームソフト')}
+                    </span>
+                  </div>
+                  <h1 class="text-xl sm:text-3xl font-bold tracking-tight leading-snug">
+                    ${escapeHtml(game.title)}
+                  </h1>
+                  ${assignedGroup ? `
+                    <div>
+                      <button onclick="navigateTo('group-detail', '${escapeHtml(assignedGroup.id)}')" class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg btn-outline accent-border">
+                        <span class="w-2 h-2 rounded-full accent-dot"></span>
+                        グループ: ${escapeHtml(assignedGroup.title)}
+                      </button>
+                    </div>
+                  ` : ''}
+                </div>
+              `}
+            </div>
+          </section>
+
+          <!-- Bottom Details Section -->
+          <section class="surface-card accent-border rounded-2xl p-5 sm:p-7 flex flex-col gap-6">
+            <div class="flex items-center justify-between pb-3 accent-border-bottom">
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-4 rounded-full accent-bar"></span>
+                <h2 class="text-sm font-bold tracking-wide">${state.isEditingGame ? '詳細情報の編集' : '詳細情報'}</h2>
+              </div>
+              ${state.isEditingGame ? '<span class="text-[11px] opacity-70">入力内容は即座に自動保存されます</span>' : ''}
+            </div>
+
+            ${state.isEditingGame ? `
+              <!-- ==================== EDIT MODE FORM ==================== -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div>
+                  <label class="block text-xs opacity-75 mb-1.5">カテゴリ</label>
+                  <select
+                    onchange="updateGameField('${escapeHtml(game.id)}', 'category', this.value)"
+                    class="input-field w-full px-3 py-2.5 rounded-lg text-sm"
+                  >
+                    ${categories.map(c => `<option value="${c}" ${game.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs opacity-75 mb-1.5">プレイ状況 / ステータス</label>
+                  <select
+                    onchange="updateGameField('${escapeHtml(game.id)}', 'status', this.value)"
+                    class="input-field w-full px-3 py-2.5 rounded-lg text-sm"
+                  >
+                    ${statuses.map(s => `<option value="${s}" ${game.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs opacity-75 mb-1.5">購入金額（円）</label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    value="${Number(game.price) || 0}"
+                    oninput="updateGameField('${escapeHtml(game.id)}', 'price', Number(this.value))"
+                    class="input-field w-full px-3 py-2.5 rounded-lg text-sm"
+                  >
+                </div>
+
+                <div>
+                  <label class="block text-xs opacity-75 mb-1.5">所属グループ</label>
+                  <select
+                    onchange="updateGameField('${escapeHtml(game.id)}', 'groupId', this.value)"
+                    class="input-field w-full px-3 py-2.5 rounded-lg text-sm"
+                  >
+                    <option value="">（未設定）</option>
+                    ${state.data.groups.map(grp => `<option value="${escapeHtml(grp.id)}" ${game.groupId === grp.id ? 'selected' : ''}>${escapeHtml(grp.title)}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+
+              <!-- Tags Management -->
+              <div>
+                <label class="block text-xs opacity-75 mb-2">タグ</label>
+                <div class="flex flex-wrap items-center gap-2 mb-2.5">
+                  ${(game.tags || []).map((tag, idx) => `
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs tag-accent">
+                      #${escapeHtml(tag)}
+                      <button onclick="removeGameTag('${escapeHtml(game.id)}', ${idx})" class="hover:opacity-75 focus:outline-none font-bold" aria-label="タグ削除">×</button>
+                    </span>
+                  `).join('')}
+                  ${(!game.tags || game.tags.length === 0) ? '<span class="text-xs opacity-50">タグはまだありません</span>' : ''}
+                </div>
+                <div class="flex gap-2 max-w-md">
+                  <input
+                    id="new-tag-input"
+                    type="text"
+                    placeholder="新しいタグを追加（例: RPG, Switch）"
+                    onkeydown="if(event.key === 'Enter'){ event.preventDefault(); addGameTag('${escapeHtml(game.id)}'); }"
+                    class="input-field flex-1 px-3 py-2 rounded-lg text-xs"
+                  >
+                  <button onclick="addGameTag('${escapeHtml(game.id)}')" class="btn-accent px-3.5 py-2 rounded-lg text-xs">追加</button>
+                </div>
+              </div>
+
+              <!-- Individual Official Links -->
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <label class="block text-xs opacity-75">公式リンク・関連URL</label>
+                  <button onclick="addGameLink('${escapeHtml(game.id)}')" class="btn-outline accent-border px-2.5 py-1 rounded-md text-xs font-medium">+ リンク追加</button>
+                </div>
+                <div class="flex flex-col gap-2">
+                  ${(game.links || []).map((lnk, idx) => `
+                    <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center p-2.5 rounded-lg" style="border: 1px solid var(--border-subtle); background-color: var(--bg-main);">
+                      <input
+                        type="text"
+                        value="${escapeHtml(lnk.label)}"
+                        oninput="updateGameLink('${escapeHtml(game.id)}', ${idx}, 'label', this.value)"
+                        placeholder="リンク名（例: 公式サイト）"
+                        class="input-field sm:w-1/3 px-2.5 py-1.5 rounded text-xs"
+                      >
+                      <input
+                        type="url"
+                        value="${escapeHtml(lnk.url)}"
+                        oninput="updateGameLink('${escapeHtml(game.id)}', ${idx}, 'url', this.value)"
+                        placeholder="https://..."
+                        class="input-field flex-1 px-2.5 py-1.5 rounded text-xs"
+                      >
+                      <div class="flex items-center gap-1.5 justify-end">
+                        <button onclick="removeGameLink('${escapeHtml(game.id)}', ${idx})" class="btn-outline px-2.5 py-1.5 rounded text-xs">削除</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                  ${(!game.links || game.links.length === 0) ? '<p class="text-xs opacity-50">登録されたリンクはありません。</p>' : ''}
+                </div>
+              </div>
+
+              <!-- Free Memo -->
+              <div>
+                <label class="block text-xs opacity-75 mb-1.5">メモ・感想</label>
+                <textarea
+                  rows="4"
+                  oninput="updateGameField('${escapeHtml(game.id)}', 'memo', this.value)"
+                  placeholder="プレイ記録、保管場所、購入予定メモなどを自由に記入..."
+                  class="input-field w-full p-3 rounded-lg text-sm leading-relaxed"
+                >${escapeHtml(game.memo || '')}</textarea>
+              </div>
+            ` : `
+              <!-- ==================== VIEW MODE DISPLAY ==================== -->
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div class="p-3.5 rounded-xl" style="background-color: var(--bg-main); border: 1px solid var(--border-subtle);">
+                  <div class="text-[11px] opacity-65 mb-1">カテゴリ</div>
+                  <div class="text-sm font-semibold">${escapeHtml(game.category || '未設定')}</div>
+                </div>
+
+                <div class="p-3.5 rounded-xl accent-border accent-tint-bg">
+                  <div class="text-[11px] opacity-75 mb-1">プレイ状況</div>
+                  <div class="text-sm font-bold">${escapeHtml(game.status || '未設定')}</div>
+                </div>
+
+                <div class="p-3.5 rounded-xl" style="background-color: var(--bg-main); border: 1px solid var(--border-subtle);">
+                  <div class="text-[11px] opacity-65 mb-1">購入金額</div>
+                  <div class="text-sm font-semibold">¥${(Number(game.price) || 0).toLocaleString()}</div>
+                </div>
+
+                <div class="p-3.5 rounded-xl" style="background-color: var(--bg-main); border: 1px solid var(--border-subtle);">
+                  <div class="text-[11px] opacity-65 mb-1">所属グループ</div>
+                  <div class="text-sm font-semibold truncate">${assignedGroup ? escapeHtml(assignedGroup.title) : '未設定'}</div>
+                </div>
+              </div>
+
+              <!-- View Tags -->
+              <div>
+                <div class="text-xs opacity-70 mb-2">タグ</div>
+                <div class="flex flex-wrap items-center gap-2">
+                  ${(game.tags && game.tags.length > 0) ? game.tags.map(tag => `
+                    <span class="px-3 py-1 rounded-full text-xs tag-accent">
+                      #${escapeHtml(tag)}
+                    </span>
+                  `).join('') : '<span class="text-xs opacity-50">タグは登録されていません</span>'}
+                </div>
+              </div>
+
+              <!-- View Links -->
+              <div>
+                <div class="text-xs opacity-70 mb-2">公式リンク・関連URL</div>
+                ${(game.links && game.links.length > 0) ? `
+                  <div class="flex flex-wrap gap-2.5">
+                    ${game.links.map(lnk => `
+                      <a
+                        href="${escapeHtml(lnk.url)}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn-accent px-3.5 py-2 rounded-lg text-xs inline-flex items-center gap-1.5"
+                      >
+                        <span>${escapeHtml(lnk.label || lnk.url)}</span>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                      </a>
+                    `).join('')}
+                  </div>
+                ` : '<p class="text-xs opacity-50">登録されたリンクはありません</p>'}
+              </div>
+
+              <!-- View Memo -->
+              <div>
+                <div class="text-xs opacity-70 mb-2">メモ・感想</div>
+                <div class="p-4 rounded-xl text-sm leading-relaxed whitespace-pre-wrap" style="background-color: var(--bg-main); border: 1px solid var(--border-subtle);">${game.memo && game.memo.trim() ? escapeHtml(game.memo) : '<span class="opacity-50 text-xs">メモは記入されていません</span>'}</div>
+              </div>
+            `}
+          </section>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       4. GROUPS LIST VIEW (Accent: Vivid Turquoise Green)
+       - Identical compact card grid format as Games List (Image + Title ONLY)
+       ========================================================================== */
+    function renderGroupsList() {
+      const q = state.groupSearch.trim().toLowerCase();
+      const filtered = state.data.groups.filter(grp => !q || (grp.title || '').toLowerCase().includes(q));
+
+      return `
+        <div class="flex flex-col gap-6">
+          <!-- Page Header -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 accent-border-bottom">
+            <div class="flex items-center gap-3">
+              <span class="w-1.5 h-8 rounded-full accent-bar"></span>
+              <div>
+                <h1 class="text-xl sm:text-2xl font-bold tracking-tight">グループ一覧</h1>
+                <p id="groups-subtitle" class="text-xs opacity-75 mt-0.5">シリーズやジャンルごとのまとめ（${filtered.length}件表示）</p>
+              </div>
+            </div>
+            <button onclick="openNewGroupModal()" class="btn-accent px-4 py-2.5 rounded-lg text-sm inline-flex items-center justify-center gap-2 self-start sm:self-auto">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              グループ追加
+            </button>
+          </div>
+
+          <!-- Search Bar -->
+          <div class="relative max-w-md">
+            <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input
+              type="text"
+              value="${escapeHtml(state.groupSearch)}"
+              oninput="handleSearchInput('groups', this.value)"
+              placeholder="グループ名で検索..."
+              class="input-field w-full pl-10 pr-4 py-2.5 rounded-lg text-sm"
+            >
+          </div>
+
+          <!-- Compact Card Grid (Identical to Games List: Image + Title ONLY) -->
+          <div id="groups-list-content">
+            ${renderGroupsGridContent(filtered)}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGroupsGridContent(filtered) {
+      if (filtered.length === 0) {
+        return `
+          <div class="surface-card rounded-xl p-12 text-center">
+            <p class="text-sm opacity-75 mb-4">グループが見つかりませんでした。</p>
+            <button onclick="state.groupSearch = ''; render();" class="btn-outline px-4 py-2 rounded-lg text-xs">検索をリセット</button>
+          </div>
+        `;
+      }
+      return `
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
+          ${filtered.map(grp => renderCompactCard(grp.id, grp.title, grp.image, 'group-detail')).join('')}
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       5. GROUP DETAIL VIEW (Accent: Vivid Turquoise Green)
+       - Separated View Mode (default) and Edit Mode (triggered by Edit button)
+       - Top: Same layout as Game Detail (Large Image + Title next to it)
+       - Bottom: Games belonging to this group in the exact same compact card grid
+       ========================================================================== */
+    function renderGroupDetail() {
+      const group = state.data.groups.find(g => g.id === state.selectedGroupId);
+      if (!group) {
+        return `
+          <div class="surface-card rounded-xl p-10 text-center">
+            <p class="text-sm mb-4">指定されたグループが見つかりませんでした。</p>
+            <button onclick="navigateTo('groups')" class="btn-accent px-4 py-2 rounded-lg text-sm">グループ一覧へ戻る</button>
+          </div>
+        `;
+      }
+
+      const imgSrc = group.image && group.image.trim() ? escapeHtml(group.image) : getFallbackImage(group.title);
+      const memberGames = state.data.games.filter(g => g.groupId === group.id);
+      const unassignedGames = state.data.games.filter(g => g.groupId !== group.id);
+
+      return `
+        <div class="flex flex-col gap-6 sm:gap-8">
+          <!-- Top Bar: Back Button & View/Edit Mode Toggle -->
+          <div class="flex items-center justify-between gap-3">
+            <button onclick="navigateTo('groups')" class="btn-outline px-3.5 py-2 rounded-lg text-xs sm:text-sm inline-flex items-center gap-1.5">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              グループ一覧へ
+            </button>
+
+            <div class="flex items-center gap-2">
+              ${state.isEditingGroup ? `
+                <button onclick="confirmDeleteGroup('${escapeHtml(group.id)}')" class="btn-outline px-3 py-2 rounded-lg text-xs">
+                  グループを削除
+                </button>
+                <button onclick="state.isEditingGroup = false; render();" class="btn-accent px-4 py-2 rounded-lg text-xs sm:text-sm inline-flex items-center gap-1.5">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  編集完了
+                </button>
+              ` : `
+                <button onclick="state.isEditingGroup = true; render();" class="btn-accent px-4 py-2 rounded-lg text-xs sm:text-sm inline-flex items-center gap-1.5">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                  編集する
+                </button>
+              `}
+            </div>
+          </div>
+
+          <!-- Top Hero Row: Identical to Game Detail (Large Image + Title next to it) -->
+          <section class="surface-card accent-border rounded-2xl p-5 sm:p-7 flex flex-col sm:flex-row items-start sm:items-center gap-6 sm:gap-8">
+            <div class="w-full sm:w-52 md:w-60 aspect-square rounded-xl overflow-hidden shrink-0 accent-border" style="background-color: var(--bg-elevated);">
+              <img
+                src="${imgSrc}"
+                alt="${escapeHtml(group.title)}"
+                onerror="this.onerror=null; this.src='${getFallbackImage(group.title)}';"
+                class="w-full h-full object-cover"
+              >
+            </div>
+
+            <div class="flex-1 w-full flex flex-col gap-4">
+              ${state.isEditingGroup ? `
+                <!-- EDIT MODE -->
+                <div>
+                  <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] mb-2 tag-accent">
+                    編集中（自動保存）
+                  </div>
+                  <label class="block text-[11px] tracking-wider uppercase opacity-70 mb-1.5">グループ名</label>
+                  <input
+                    type="text"
+                    value="${escapeHtml(group.title)}"
+                    oninput="updateGroupField('${escapeHtml(group.id)}', 'title', this.value)"
+                    class="input-field w-full px-3.5 py-2.5 rounded-lg text-lg sm:text-2xl font-bold"
+                    placeholder="グループ名を入力"
+                  >
+                </div>
+
+                <div class="flex flex-col gap-2 pt-2" style="border-top: 1px solid var(--border-subtle);">
+                  <label class="block text-[11px] tracking-wider uppercase opacity-70">グループ画像（URL入力 または ファイル選択）</label>
+                  <div class="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="text"
+                      value="${group.image && !group.image.startsWith('data:') ? escapeHtml(group.image) : ''}"
+                      onchange="updateGroupField('${escapeHtml(group.id)}', 'image', this.value)"
+                      placeholder="https://... 画像URLを貼り付け"
+                      class="input-field flex-1 px-3 py-2 rounded-lg text-xs"
+                    >
+                    <label class="btn-outline accent-border px-3.5 py-2 rounded-lg text-xs text-center cursor-pointer whitespace-nowrap font-medium">
+                      画像ファイルを選択
+                      <input type="file" accept="image/*" onchange="handleImageUpload(event, 'group', '${escapeHtml(group.id)}')" class="hidden">
+                    </label>
+                  </div>
+                </div>
+              ` : `
+                <!-- VIEW MODE -->
+                <div class="flex flex-col gap-3">
+                  <div>
+                    <span class="px-3 py-1 rounded-full text-xs tag-accent">
+                      登録アイテム ${memberGames.length}件
+                    </span>
+                  </div>
+                  <h1 class="text-xl sm:text-3xl font-bold tracking-tight leading-snug">
+                    ${escapeHtml(group.title)}
+                  </h1>
+                </div>
+              `}
+            </div>
+          </section>
+
+          <!-- Bottom Section: Games in this Group (Compact Card Grid) -->
+          <section class="flex flex-col gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 accent-border-bottom">
+              <div class="flex items-center gap-2.5">
+                <span class="w-1.5 h-5 rounded-full accent-bar"></span>
+                <div>
+                  <h2 class="text-base sm:text-lg font-bold">所属アイテム（${memberGames.length}件）</h2>
+                  <p class="text-xs opacity-75">カードをクリックするとゲーム詳細へ移動します</p>
+                </div>
+              </div>
+
+              ${state.isEditingGroup && unassignedGames.length > 0 ? `
+                <div class="flex items-center gap-2">
+                  <select id="assign-game-select" class="input-field px-3 py-2 rounded-lg text-xs max-w-[210px]">
+                    <option value="">既存アイテムを追加...</option>
+                    ${unassignedGames.map(g => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.title)}</option>`).join('')}
+                  </select>
+                  <button onclick="assignSelectedGameToGroup('${escapeHtml(group.id)}')" class="btn-accent px-3 py-2 rounded-lg text-xs whitespace-nowrap">追加</button>
+                </div>
+              ` : ''}
+            </div>
+
+            ${memberGames.length === 0 ? `
+              <div class="surface-card rounded-xl p-10 text-center">
+                <p class="text-sm opacity-75">このグループにはまだアイテムが登録されていません。</p>
+              </div>
+            ` : `
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
+                ${memberGames.map(game => renderCompactCard(game.id, game.title, game.image, 'game-detail')).join('')}
+              </div>
+            `}
+          </section>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       6. LINKS COLLECTION VIEW (Accent: Vivid Emerald Green)
+       - Separated View Mode (default) and Edit Mode per link card
+       ========================================================================== */
+    function renderLinksPage() {
+      const q = state.linkSearch.trim().toLowerCase();
+      const filtered = state.data.links.filter(l => {
+        if (!q) return true;
+        return (l.title || '').toLowerCase().includes(q) || (l.category || '').toLowerCase().includes(q);
+      });
+
+      return `
+        <div class="flex flex-col gap-6">
+          <!-- Page Header -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 accent-border-bottom">
+            <div class="flex items-center gap-3">
+              <span class="w-1.5 h-8 rounded-full accent-bar"></span>
+              <div>
+                <h1 class="text-xl sm:text-2xl font-bold tracking-tight">公式リンク集</h1>
+                <p id="links-subtitle" class="text-xs opacity-75 mt-0.5">登録済みのストアや公式webの管理（${filtered.length}件表示）</p>
+              </div>
+            </div>
+            <button onclick="openNewLinkModal()" class="btn-accent px-4 py-2.5 rounded-lg text-sm inline-flex items-center justify-center gap-2 self-start sm:self-auto">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              リンク追加
+            </button>
+          </div>
+
+          <!-- Search Bar -->
+          <div class="relative max-w-md">
+            <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input
+              type="text"
+              value="${escapeHtml(state.linkSearch)}"
+              oninput="handleSearchInput('links', this.value)"
+              placeholder="サイト名またはカテゴリで検索..."
+              class="input-field w-full pl-10 pr-4 py-2.5 rounded-lg text-sm"
+            >
+          </div>
+
+          <!-- Links List (Separated View Mode & Edit Mode per card) -->
+          <div id="links-list-content">
+            ${renderLinksGridContent(filtered)}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLinksGridContent(filtered) {
+      if (filtered.length === 0) {
+        return `
+          <div class="surface-card rounded-xl p-12 text-center">
+            <p class="text-sm opacity-75 mb-4">条件に一致するリンクが見つかりませんでした。</p>
+            <button onclick="state.linkSearch = ''; render();" class="btn-outline px-4 py-2 rounded-lg text-xs">検索条件をリセット</button>
+          </div>
+        `;
+      }
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${filtered.map(link => {
+            const isEditing = state.editingLinkId === link.id;
+            return isEditing ? `
+              <div class="surface-card accent-border rounded-xl p-5 flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded text-[11px] tag-accent">編集中（自動保存）</span>
+                  <button onclick="confirmDeleteLink('${escapeHtml(link.id)}')" class="btn-outline px-2.5 py-1 rounded text-xs">削除</button>
+                </div>
+                <div>
+                  <label class="block text-[11px] opacity-70 mb-1">サイト名</label>
+                  <input type="text" value="${escapeHtml(link.title || '')}" oninput="updateLinkField('${escapeHtml(link.id)}', 'title', this.value)" class="input-field w-full px-3 py-2 rounded-lg text-sm font-bold" placeholder="サイト名">
+                </div>
+                <div>
+                  <label class="block text-[11px] opacity-70 mb-1">カテゴリ</label>
+                  <input type="text" value="${escapeHtml(link.category || '')}" oninput="updateLinkField('${escapeHtml(link.id)}', 'category', this.value)" class="input-field w-full px-3 py-2 rounded-lg text-xs" placeholder="公式ストア など">
+                </div>
+                <div>
+                  <label class="block text-[11px] opacity-70 mb-1">URL</label>
+                  <input type="url" value="${escapeHtml(link.url || '')}" oninput="updateLinkField('${escapeHtml(link.id)}', 'url', this.value)" class="input-field w-full px-3 py-2 rounded-lg text-xs" placeholder="https://...">
+                </div>
+                <div class="flex justify-end pt-2" style="border-top: 1px solid var(--border-subtle);">
+                  <button onclick="state.editingLinkId = null; render();" class="btn-accent px-4 py-2 rounded-lg text-xs inline-flex items-center gap-1.5">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    編集完了
+                  </button>
+                </div>
+              </div>
+            ` : `
+              <div class="surface-card rounded-xl p-5 flex flex-col justify-between gap-4">
+                <div>
+                  <div class="flex items-start justify-between gap-2 mb-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] tag-accent">${escapeHtml(link.category || 'リンク')}</span>
+                    <button onclick="state.editingLinkId = '${escapeHtml(link.id)}'; render();" class="btn-outline px-2.5 py-1 rounded-lg text-xs inline-flex items-center gap-1 shrink-0">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                      編集
+                    </button>
+                  </div>
+                  <h3 class="text-base font-bold leading-snug mb-1">${escapeHtml(link.title)}</h3>
+                  <p class="text-xs opacity-60 truncate">${escapeHtml(link.url)}</p>
+                </div>
+                <div class="flex items-center justify-end pt-3" style="border-top: 1px solid var(--border-subtle);">
+                  <a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer" class="btn-accent px-4 py-2 rounded-lg text-xs inline-flex items-center gap-1.5">
+                    サイトを開く
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                  </a>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       7. UPDATE HISTORY VIEW (Accent: Vivid Indigo)
+       - Separated View Mode (default) and Edit Mode per update entry
+       - Fully saved to cloud & local storage
+       ========================================================================== */
+    function renderUpdatesPage() {
+      const updates = Array.isArray(state.data.updates) ? state.data.updates : [];
+
+      return `
+        <div class="flex flex-col gap-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 accent-border-bottom">
+            <div class="flex items-center gap-3">
+              <span class="w-1.5 h-8 rounded-full accent-bar"></span>
+              <div>
+                <h1 class="text-xl sm:text-2xl font-bold tracking-tight">アップデート履歴</h1>
+                <p class="text-xs opacity-75 mt-0.5">機能追加・修正履歴の記録（${updates.length}件表示）</p>
+              </div>
+            </div>
+            <button onclick="openNewUpdateModal()" class="btn-accent px-4 py-2.5 rounded-lg text-sm inline-flex items-center justify-center gap-2 self-start sm:self-auto">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              履歴を追加
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-4">
+            ${updates.length === 0 ? `
+              <div class="surface-card rounded-xl p-12 text-center">
+                <p class="text-sm opacity-75">アップデート履歴はまだ登録されていません。</p>
+              </div>
+            ` : updates.map(item => {
+              const isEditing = state.editingUpdateId === item.id;
+              return isEditing ? `
+                <div class="surface-card accent-border rounded-xl p-5 flex flex-col gap-4">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="px-2.5 py-0.5 rounded text-[11px] tag-accent">編集中（自動保存）</span>
+                    <button onclick="confirmDeleteUpdate('${escapeHtml(item.id)}')" class="btn-outline px-2.5 py-1 rounded text-xs">削除</button>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-[11px] opacity-70 mb-1">バージョン</label>
+                      <input type="text" value="${escapeHtml(item.version || '')}" oninput="updateHistoryField('${escapeHtml(item.id)}', 'version', this.value)" placeholder="例: v0.6" class="input-field w-full px-3 py-2 rounded-lg text-sm font-bold">
+                    </div>
+                    <div>
+                      <label class="block text-[11px] opacity-70 mb-1">更新日</label>
+                      <input type="date" value="${escapeHtml(item.date || '')}" oninput="updateHistoryField('${escapeHtml(item.id)}', 'date', this.value)" class="input-field w-full px-3 py-2 rounded-lg text-sm">
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] opacity-70 mb-1">アップデート内容</label>
+                    <textarea rows="5" oninput="updateHistoryField('${escapeHtml(item.id)}', 'content', this.value)" placeholder="変更点や追加した機能を入力..." class="input-field w-full p-3 rounded-lg text-sm leading-relaxed">${escapeHtml(item.content || '')}</textarea>
+                  </div>
+                  <div class="flex justify-end pt-2" style="border-top: 1px solid var(--border-subtle);">
+                    <button onclick="state.editingUpdateId = null; render();" class="btn-accent px-4 py-2 rounded-lg text-xs inline-flex items-center gap-1.5">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                      編集完了
+                    </button>
+                  </div>
+                </div>
+              ` : `
+                <div class="surface-card rounded-xl p-5 flex flex-col gap-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                      <span class="px-3 py-1 rounded-full text-xs tag-accent font-bold">${escapeHtml(item.version || 'v?.?')}</span>
+                      <span class="text-xs opacity-65">${escapeHtml(item.date || '')}</span>
+                    </div>
+                    <button onclick="state.editingUpdateId = '${escapeHtml(item.id)}'; render();" class="btn-outline px-3 py-1.5 rounded-lg text-xs inline-flex items-center gap-1">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                      編集
+                    </button>
+                  </div>
+                  <div class="text-sm leading-relaxed whitespace-pre-wrap pt-1">${escapeHtml(item.content || '')}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function updateHistoryField(id, field, value) {
+      if (!Array.isArray(state.data.updates)) state.data.updates = [];
+      const item = state.data.updates.find(u => u.id === id);
+      if (!item) return;
+      item[field] = value;
+      saveData();
+    }
+
+    function openNewUpdateModal() {
+      const today = new Date().toISOString().slice(0, 10);
+      openModal(`
+        <h3 class="text-base font-bold mb-4">新しいアップデート履歴を追加</h3>
+        <div class="flex flex-col gap-3.5">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs opacity-75 mb-1">バージョン *</label>
+              <input id="modal-upd-ver" type="text" placeholder="例: v0.7" class="input-field w-full px-3 py-2 rounded-lg text-sm">
+            </div>
+            <div>
+              <label class="block text-xs opacity-75 mb-1">更新日</label>
+              <input id="modal-upd-date" type="date" value="${today}" class="input-field w-full px-3 py-2 rounded-lg text-sm">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs opacity-75 mb-1">内容 *</label>
+            <textarea id="modal-upd-content" rows="4" placeholder="・以下の機能を追加しました。" class="input-field w-full p-3 rounded-lg text-sm"></textarea>
+          </div>
+          <div class="flex justify-end gap-2 mt-3">
+            <button onclick="closeModal()" class="btn-outline px-4 py-2 rounded-lg text-xs">キャンセル</button>
+            <button onclick="createNewUpdate()" class="btn-accent px-4 py-2 rounded-lg text-xs">追加する</button>
+          </div>
+        </div>
+      `);
+      setTimeout(() => document.getElementById('modal-upd-ver')?.focus(), 50);
+    }
+
+    function createNewUpdate() {
+      const version = document.getElementById('modal-upd-ver')?.value.trim();
+      const date = document.getElementById('modal-upd-date')?.value || new Date().toISOString().slice(0, 10);
+      const content = document.getElementById('modal-upd-content')?.value.trim();
+      if (!version || !content) {
+        showToast('バージョンと内容を入力してください');
+        return;
+      }
+      if (!Array.isArray(state.data.updates)) state.data.updates = [];
+      state.data.updates.unshift({ id: 'upd-' + Date.now(), version, date, content });
+      saveData();
+      closeModal();
+      render();
+      showToast('アップデート履歴を追加しました');
+    }
+
+    function confirmDeleteUpdate(id) {
+      openModal(`
+        <h3 class="text-base font-bold mb-2">履歴の削除</h3>
+        <p class="text-xs opacity-80 mb-5">このアップデート履歴を削除しますか？</p>
+        <div class="flex justify-end gap-2">
+          <button onclick="closeModal()" class="btn-outline px-4 py-2 rounded-lg text-xs">キャンセル</button>
+          <button onclick="deleteUpdate('${escapeHtml(id)}')" class="btn-accent px-4 py-2 rounded-lg text-xs">削除する</button>
+        </div>
+      `);
+    }
+
+    function deleteUpdate(id) {
+      if (!Array.isArray(state.data.updates)) return;
+      state.data.updates = state.data.updates.filter(u => u.id !== id);
+      saveData();
+      closeModal();
+      render();
+      showToast('履歴を削除しました');
+    }
+
+    /* ==========================================================================
+       SEARCH INPUT HANDLER (Partial DOM update so input focus & IME never break)
+       ========================================================================== */
+    function handleSearchInput(target, value) {
+      if (target === 'games') {
+        state.gameSearch = value;
+        const q = state.gameSearch.trim().toLowerCase();
+        const statusFilter = state.gameStatusFilter;
+        const filtered = state.data.games.filter(g => {
+          const matchesStatus = statusFilter === 'ALL' || g.status === statusFilter;
+          if (!matchesStatus) return false;
+          if (!q) return true;
+          const inTitle = (g.title || '').toLowerCase().includes(q);
+          const inTags = Array.isArray(g.tags) && g.tags.some(t => t.toLowerCase().includes(q));
+          return inTitle || inTags;
+        });
+        const sub = document.getElementById('games-subtitle');
+        const grid = document.getElementById('games-list-content');
+        if (sub) sub.textContent = `登録済みのゲームソフト一覧（${filtered.length}件表示）`;
+        if (grid) grid.innerHTML = renderGamesGridContent(filtered);
+      } else if (target === 'groups') {
+        state.groupSearch = value;
+        const q = state.groupSearch.trim().toLowerCase();
+        const filtered = state.data.groups.filter(grp => !q || (grp.title || '').toLowerCase().includes(q));
+        const sub = document.getElementById('groups-subtitle');
+        const grid = document.getElementById('groups-list-content');
+        if (sub) sub.textContent = `シリーズやジャンルごとのまとめ（${filtered.length}件表示）`;
+        if (grid) grid.innerHTML = renderGroupsGridContent(filtered);
+      } else if (target === 'links') {
+        state.linkSearch = value;
+        const q = state.linkSearch.trim().toLowerCase();
+        const filtered = state.data.links.filter(l => {
+          if (!q) return true;
+          return (l.title || '').toLowerCase().includes(q) || (l.category || '').toLowerCase().includes(q);
+        });
+        const sub = document.getElementById('links-subtitle');
+        const grid = document.getElementById('links-list-content');
+        if (sub) sub.textContent = `登録済みのストアや公式webの管理（${filtered.length}件表示）`;
+        if (grid) grid.innerHTML = renderLinksGridContent(filtered);
+      }
+    }
+
+    /* ==========================================================================
+       CRUD OPERATIONS & AUTO-SAVE HANDLERS
+       ========================================================================== */
+    function updateGameField(id, field, value) {
+      const game = state.data.games.find(g => g.id === id);
+      if (!game) return;
+      game[field] = value;
+      saveData();
+      if (field === 'image') render();
+    }
+
+    function addGameTag(id) {
+      const input = document.getElementById('new-tag-input');
+      if (!input) return;
+      const val = input.value.trim().replace(/^#/, '');
+      if (!val) return;
+      const game = state.data.games.find(g => g.id === id);
+      if (!game) return;
+      if (!Array.isArray(game.tags)) game.tags = [];
+      if (!game.tags.includes(val)) {
+        game.tags.push(val);
+        saveData();
+        render();
+      }
+    }
+
+    function removeGameTag(id, index) {
+      const game = state.data.games.find(g => g.id === id);
+      if (!game || !Array.isArray(game.tags)) return;
+      game.tags.splice(index, 1);
+      saveData();
+      render();
+    }
+
+    function addGameLink(id) {
+      const game = state.data.games.find(g => g.id === id);
+      if (!game) return;
+      if (!Array.isArray(game.links)) game.links = [];
+      game.links.push({ label: '公式サイト', url: 'https://' });
+      saveData();
+      render();
+    }
+
+    function updateGameLink(id, index, key, val) {
+      const game = state.data.games.find(g => g.id === id);
+      if (!game || !game.links || !game.links[index]) return;
+      game.links[index][key] = val;
+      saveData();
+    }
+
+    function removeGameLink(id, index) {
+      const game = state.data.games.find(g => g.id === id);
+      if (!game || !game.links) return;
+      game.links.splice(index, 1);
+      saveData();
+      render();
+    }
+
+    function updateGroupField(id, field, value) {
+      const group = state.data.groups.find(g => g.id === id);
+      if (!group) return;
+      group[field] = value;
+      saveData();
+      if (field === 'image') render();
+    }
+
+    function assignSelectedGameToGroup(groupId) {
+      const select = document.getElementById('assign-game-select');
+      if (!select || !select.value) return;
+      const game = state.data.games.find(g => g.id === select.value);
+      if (game) {
+        game.groupId = groupId;
+        saveData();
+        render();
+        showToast('グループに追加しました');
+      }
+    }
+
+    function updateLinkField(id, field, value) {
+      const link = state.data.links.find(l => l.id === id);
+      if (!link) return;
+      link[field] = value;
+      saveData();
+    }
+
+    // Image Upload & Resize to keep localStorage fast and compact
+    function handleImageUpload(event, targetType, id) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const MAX_SIZE = 480;
+          let w = img.width;
+          let h = img.height;
+          if (w > h && w > MAX_SIZE) {
+            h = Math.round((h * MAX_SIZE) / w);
+            w = MAX_SIZE;
+          } else if (h > MAX_SIZE) {
+            w = Math.round((w * MAX_SIZE) / h);
+            h = MAX_SIZE;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+
+          if (targetType === 'game') {
+            updateGameField(id, 'image', dataUrl);
+          } else if (targetType === 'group') {
+            updateGroupField(id, 'image', dataUrl);
+          }
+          showToast('画像を更新しました');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    /* ==========================================================================
+       CUSTOM MODALS (ADD / DELETE CONFIRMATION) & TOASTS
+       ========================================================================== */
+    function openModal(htmlContent) {
+      const root = document.getElementById('modal-root');
+      const box = document.getElementById('modal-box');
+      if (!root || !box) return;
+      box.innerHTML = htmlContent;
+      root.classList.remove('hidden');
+      root.classList.add('flex');
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      if (!root) return;
+      root.classList.add('hidden');
+      root.classList.remove('flex');
+    }
+
+    function openNewGameModal() {
+      openModal(`
+        <h3 class="text-base font-bold mb-4">新しいゲーム・アイテムを追加</h3>
+        <div class="flex flex-col gap-3.5">
+          <div>
+            <label class="block text-xs opacity-75 mb-1">タイトル / 名称 *</label>
+            <input id="modal-game-title" type="text" placeholder="例: スーパーマリオブラザーズ ワンダー" class="input-field w-full px-3 py-2 rounded-lg text-sm">
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs opacity-75 mb-1">カテゴリ</label>
+              <select id="modal-game-cat" class="input-field w-full px-3 py-2 rounded-lg text-sm">
+                <option value="ゲームソフト">ゲームソフト</option>
+                <option value="ハード">ハード</option>
+                <option value="アクセサリ">アクセサリ</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs opacity-75 mb-1">ステータス</label>
+              <select id="modal-game-status" class="input-field w-full px-3 py-2 rounded-lg text-sm">
+                <option value="積みゲー">積みゲー</option>
+                <option value="プレイ中">プレイ中</option>
+                <option value="クリア済">クリア済</option>
+                <option value="ほしいもの">ほしいもの</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs opacity-75 mb-1">購入金額（円）</label>
+            <input id="modal-game-price" type="number" min="0" value="0" class="input-field w-full px-3 py-2 rounded-lg text-sm">
+          </div>
+          <div class="flex justify-end gap-2 mt-3">
+            <button onclick="closeModal()" class="btn-outline px-4 py-2 rounded-lg text-xs">キャンセル</button>
+            <button onclick="createNewGame()" class="btn-accent px-4 py-2 rounded-lg text-xs">作成して詳細へ</button>
+          </div>
+        </div>
+      `);
+      setTimeout(() => document.getElementById('modal-game-title')?.focus(), 50);
+    }
+
+    function createNewGame() {
+      const title = document.getElementById('modal-game-title')?.value.trim();
+      if (!title) {
+        showToast('タイトルを入力してください');
+        return;
+      }
+      const category = document.getElementById('modal-game-cat')?.value || 'ゲームソフト';
+      const status = document.getElementById('modal-game-status')?.value || '積みゲー';
+      const price = Number(document.getElementById('modal-game-price')?.value) || 0;
+
+      const newId = 'gm-' + Date.now();
+      state.data.games.unshift({
+        id: newId,
+        title,
+        category,
+        status,
+        price,
+        groupId: '',
+        tags: [],
+        image: makeCoverDataUri(title, category, '#0891b2'),
+        links: [],
+        memo: ''
+      });
+      saveData();
+      closeModal();
+      navigateTo('game-detail', newId, true);
+      showToast('アイテムを作成しました');
+    }
+
+    function confirmDeleteGame(id) {
+      openModal(`
+        <h3 class="text-base font-bold mb-2">アイテムの削除</h3>
+        <p class="text-xs opacity-80 mb-5">このアイテムをアーカイブから削除しますか？この操作は元に戻せません。</p>
+        <div class="flex justify-end gap-2">
+          <button onclick="closeModal()" class="btn-outline px-4 py-2 rounded-lg text-xs">キャンセル</button>
+          <button onclick="deleteGame('${escapeHtml(id)}')" class="btn-accent px-4 py-2 rounded-lg text-xs">削除する</button>
+        </div>
+      `);
+    }
+
+    function deleteGame(id) {
+      state.data.games = state.data.games.filter(g => g.id !== id);
+      saveData();
+      closeModal();
+      navigateTo('games');
+      showToast('削除しました');
+    }
+
+    function openNewGroupModal() {
+      openModal(`
+        <h3 class="text-base font-bold mb-4">新しいグループを作成</h3>
+        <div class="flex flex-col gap-3.5">
+          <div>
+            <label class="block text-xs opacity-75 mb-1">グループ名 *</label>
+            <input id="modal-group-title" type="text" placeholder="例: ゼルダの伝説シリーズ" class="input-field w-full px-3 py-2 rounded-lg text-sm">
+          </div>
+          <div class="flex justify-end gap-2 mt-3">
+            <button onclick="closeModal()" class="btn-outline px-4 py-2 rounded-lg text-xs">キャンセル</button>
+            <button onclick="createNewGroup()" class="btn-accent px-4 py-2 rounded-lg text-xs">作成して詳細へ</button>
+          </div>
+        </div>
+      `);
+      setTimeout(() => document.getElementById('modal-group-title')?.focus(), 50);
+    }
+
+    function createNewGroup() {
+      const title = document.getElementById('modal-group-title')?.value.trim();
+      if (!title) {
+        showToast('グループ名を入力してください');
+        return;
+      }
+      const newId = 'grp-' + Date.now();
+      state.data.groups.unshift({
+        id: newId,
+        title,
+        image: makeCoverDataUri(title, 'GROUP ARCHIVE', '#0d9488')
+      });
+      saveData();
+      closeModal();
+      navigateTo('group-detail', newId, true);
+      showToast('グループを作成しました');
+    }
+
+    function confirmDeleteGroup(id) {
+      openModal(`
+        <h3 class="text-base font-bold mb-2">グループの削除</h3>
+        <p class="text-xs opacity-80 mb-5">このグループを削除しますか？（所属していたゲーム自体は削除されず未所属になります）</p>
+        <div class="flex justify-end gap-2">
+          <button onclick="closeModal()" class="btn-outline px-4 py-2 rounded-lg text-xs">キャンセル</button>
+          <button onclick="deleteGroup('${escapeHtml(id)}')" class="btn-accent px-4 py-2 rounded-lg text-xs">削除する</button>
+        </div>
+      `);
+    }
+
+    function deleteGroup(id) {
+      state.data.groups = state.data.groups.filter(g => g.id !== id);
+      state.data.games.forEach(g => {
+        if (g.groupId === id) g.groupId = '';
+      });
+      saveData();
+      closeModal();
+      navigateTo('groups');
+      showToast('グループを削除しました');
+    }
+
+    function openNewLinkModal() {
+      openModal(`
+        <h3 class="text-base font-bold mb-4">新しい公式リンクを追加</h3>
+        <div class="flex flex-col gap-3.5">
+          <div>
+            <label class="block text-xs opacity-75 mb-1">サイト名 *</label>
+            <input id="modal-link-title" type="text" placeholder="例: My Nintendo Store" class="input-field w-full px-3 py-2 rounded-lg text-sm">
+          </div>
+          <div>
+            <label class="block text-xs opacity-75 mb-1">カテゴリ</label>
+            <input id="modal-link-cat" type="text" value="公式ストア" class="input-field w-full px-3 py-2 rounded-lg text-sm">
+          </div>
+          <div>
+            <label class="block text-xs opacity-75 mb-1">URL *</label>
+            <input id="modal-link-url" type="url" placeholder="https://..." class="input-field w-full px-3 py-2 rounded-lg text-sm">
+          </div>
+          <div class="flex justify-end gap-2 mt-3">
+            <button onclick="closeModal()" class="btn-outline px-4 py-2 rounded-lg text-xs">キャンセル</button>
+            <button onclick="createNewLink()" class="btn-accent px-4 py-2 rounded-lg text-xs">追加する</button>
+          </div>
+        </div>
+      `);
+      setTimeout(() => document.getElementById('modal-link-title')?.focus(), 50);
+    }
+
+    function createNewLink() {
+      const title = document.getElementById('modal-link-title')?.value.trim();
+      const category = document.getElementById('modal-link-cat')?.value.trim() || 'リンク';
+      const url = document.getElementById('modal-link-url')?.value.trim();
+      if (!title || !url) {
+        showToast('サイト名とURLを入力してください');
+        return;
+      }
+      state.data.links.unshift({
+        id: 'lnk-' + Date.now(),
+        title,
+        category,
+        url
+      });
+      saveData();
+      closeModal();
+      render();
+      showToast('リンクを追加しました');
+    }
+
+    function confirmDeleteLink(id) {
+      openModal(`
+        <h3 class="text-base font-bold mb-2">リンクの削除</h3>
+        <p class="text-xs opacity-80 mb-5">このリンクをリストから削除しますか？</p>
+        <div class="flex justify-end gap-2">
+          <button onclick="closeModal()" class="btn-outline px-4 py-2 rounded-lg text-xs">キャンセル</button>
+          <button onclick="deleteLink('${escapeHtml(id)}')" class="btn-accent px-4 py-2 rounded-lg text-xs">削除する</button>
+        </div>
+      `);
+    }
+
+    function deleteLink(id) {
+      state.data.links = state.data.links.filter(l => l.id !== id);
+      saveData();
+      closeModal();
+      render();
+      showToast('リンクを削除しました');
+    }
+
+    /* ==========================================================================
+       EXPORT / IMPORT JSON BACKUP
+       ========================================================================== */
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state.data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `game-archive-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('バックアップファイルを書き出しました');
+    }
+
+    function importData(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.games) && Array.isArray(parsed.groups) && Array.isArray(parsed.links)) {
+            state.data = parsed;
+            saveData();
+            toggleMenu(false);
+            navigateTo('home');
+            showToast('データを読み込みました');
+          } else {
+            showToast('ファイル形式が正しくありません');
+          }
+        } catch (err) {
+          showToast('JSONの読み込みに失敗しました');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function showToast(message) {
+      const root = document.getElementById('toast-root');
+      if (!root) return;
+      const el = document.createElement('div');
+      el.className = 'px-4 py-2.5 rounded-lg text-xs shadow-md accent-border';
+      el.style.backgroundColor = 'var(--bg-main)';
+      el.textContent = message;
+      root.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.2s ease';
+        setTimeout(() => el.remove(), 220);
+      }, 2200);
+    }
+
+    /* ==========================================================================
+       INITIALIZE APP
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      navigateTo('home');
+    });
+  </script>
+</body>
+</html>
